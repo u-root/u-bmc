@@ -64,3 +64,19 @@ tasks:
         -device virtserialport,chardev=host \
         -serial stdio \
         -d guest_errors
+
+  # Run Qemu emulating a Raspberry Pi 3 Model B with u-bmc
+  bmc-rpi3:
+    dir: build
+    interactive: true
+    cmds:
+      - |
+        qemu-img resize -f raw img/rootfs.img 64M
+        qemu-system-aarch64 \
+        -machine raspi3b \
+        -kernel linux/zImage.boot \
+        -dtb boot/bcm2837-rpi-3-b.dtb \
+        -drive file=img/rootfs.img,format=raw,if=sd \
+        -display none \
+        -serial null -serial stdio \
+        -d guest_errors

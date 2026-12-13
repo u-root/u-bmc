@@ -113,3 +113,14 @@ tasks:
     preconditions:
       - sh: test $(du boot/platform.dtb.boot.dummy | cut -f 1) -eq $(du boot/platform.dtb.boot | cut -f 1)
         msg: "DTB changed size! Please file a bug about this."
+
+  # Build the upstream Raspberry Pi 3 Model B device tree
+  dtb-rpi3:
+    dir: build/{{.__LINUX_DIR}}-full
+    cmds:
+      - echo "Building Raspberry Pi 3 dtb..."
+      - CROSS_COMPILE={{.__TOOLCHAIN}} ARCH={{.__ARCH}} make --silent broadcom/bcm2837-rpi-3-b.dtb
+      - cp arch/{{.__ARCH}}/boot/dts/broadcom/bcm2837-rpi-3-b.dtb ../../boot/
+      - echo "Done!"
+    generates:
+      - ../../boot/bcm2837-rpi-3-b.dtb
