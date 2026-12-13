@@ -60,7 +60,7 @@ tasks:
       - echo "127.0.0.1 localhost" >> rootfs/etc/hosts
         # Copy over runtime kernel, devicetree and their signatures 
       - cp linux/zImage.full rootfs/boot/zImage-"{{.GIT_VERSION}}"
-      - cat linux/zImage.full | boot/signer >> rootfs/boot/zImage-{{.GIT_VERSION}}.gpg
+      - cat linux/zImage.full | boot/signer > rootfs/boot/zImage-{{.GIT_VERSION}}.gpg
       - touch boot/platform.dtb.full # Needed for Qemu as it generates the dtb dynamically
       - cp boot/platform.dtb.full rootfs/boot/platform-{{.GIT_VERSION}}.dtb
       - cat boot/platform.dtb.full | boot/signer > rootfs/boot/platform-{{.GIT_VERSION}}.dtb.gpg
