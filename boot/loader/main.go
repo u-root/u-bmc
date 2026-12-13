@@ -195,21 +195,31 @@ func mountBlk() {
 	var data = make([]byte, 16)
 	var uuid = []byte{0x26, 0xab, 0x04, 0x01, 0x3f, 0x49, 0x4f, 0xc2, 0xa1, 0x72, 0xc8, 0xaa, 0x02, 0xac, 0xea, 0xf3}
 
-	devs, _ := filepath.Glob("/sys/class/block/*")
-	for _, dev := range devs {
-		dev = "/dev/" + filepath.Base(dev)
-		bd, err := os.Open(dev)
-		if err != nil {
-			log.Fatalf("Open(%s): %v", dev, err)
-		}
-		_, err = bd.ReadAt(data, offset)
-		bd.Close()
-		if err == nil && bytes.Equal(data, uuid) {
-			err = unix.Mount(dev, "/ro", "erofs", unix.MS_RDONLY, "")
+	// Block devices such as SD cards may be probed asynchronously,
+	// so keep looking for the rootfs for a while.
+	deadline := time.Now().Add(10 * time.Second)
+	for {
+		devs, _ := filepath.Glob("/sys/class/block/*")
+		for _, dev := range devs {
+			dev = "/dev/" + filepath.Base(dev)
+			bd, err := os.Open(dev)
 			if err != nil {
-				log.Fatalf("Mount(%s): %v", dev, err)
+				log.Fatalf("Open(%s): %v", dev, err)
+			}
+			_, err = bd.ReadAt(data, offset)
+			bd.Close()
+			if err == nil && bytes.Equal(data, uuid) {
+				err = unix.Mount(dev, "/ro", "erofs", unix.MS_RDONLY, "")
+				if err != nil {
+					log.Fatalf("Mount(%s): %v", dev, err)
+				}
+				return
 			}
 		}
+		if time.Now().After(deadline) {
+			log.Fatal("no block device with the u-bmc rootfs found")
+		}
+		time.Sleep(100 * time.Millisecond)
 	}
 }
 
