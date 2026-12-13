@@ -89,3 +89,23 @@ tasks:
       - task: :image:erofs-root
       - echo "The LinuxBoot kernel is at build/linux/zImage.boot"
       - echo "The virtual disk image is at build/img/root.img"
+
+  # Build for the Raspberry Pi 3 (BCM2837)
+  build-rpi3:
+    cmds:
+      - task: :config:generate
+      - task: :core:u-bmc-build
+      - task: :core:signer
+      - task: :core:loader
+      - task: :core:cpio
+      - task: :initramfs:cpio-files
+      - task: :initramfs:runtime-cpio
+      - task: :kernel:linux-build-full
+      - task: :initramfs:bootldr-cpio
+      - task: :kernel:linux-build-boot
+      - task: :devtree:dtb-rpi3
+      - task: :image:rootfs
+      - task: :image:erofs-root
+      - echo "The LinuxBoot kernel is at build/linux/zImage.boot"
+      - echo "The device tree is at build/boot/bcm2837-rpi-3-b.dtb"
+      - echo "The SD card image is at build/img/rootfs.img"
