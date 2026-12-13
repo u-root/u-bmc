@@ -140,7 +140,7 @@ func startSsh(ak []string) error {
 	cmd := exec.Command(
 		"/bin/sshd",
 		"-d",
-		"-ip", "[::0]",
+		"-ip", "::",
 		"-port", "22",
 		"-privatekey", "/config/ssh_host_ecdsa_key",
 		"-keys", "/config/authorized_keys")
