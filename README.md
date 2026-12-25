@@ -16,7 +16,7 @@ e.g. where OpenBMC uses IPMI, u-bmc uses gRPC.
 
 # Attention
 
-This project is currently undergoing some heavy maintenance. Don't use in production yet!
+**u-bmc is superseded by [Cairn](https://github.com/kyanitecomputer/cairn)**, a bare-metal BMC OS in Go.
 
 # Demo
 
